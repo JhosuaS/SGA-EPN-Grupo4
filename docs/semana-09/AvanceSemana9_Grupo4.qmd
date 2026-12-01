@@ -1,0 +1,217 @@
+---
+title: "SGA-EPN: Sistema de Gestión de Ayudantías de Cátedra y Pares"
+subtitle: "Hito Semana 9 (Fase 1): Definición del Proyecto, Alcance y Organización — Ingeniería de Software I (ICCD512 - GR1CC)"
+author:
+  - "Lezcano Jair (Líder de Proyecto y QA)"
+  - "Saa Jhosua (Analista de Requerimientos y Documentación)"
+  - "Guevara Justin (Arquitecto y Desarrollador Backend)"
+  - "Reyes Sebastián (Diseñador UI/UX y Desarrollador Frontend)"
+institute: "Escuela Politécnica Nacional — Facultad de Ingeniería de Sistemas"
+date: "2026-11-29"
+lang: es
+format:
+  pdf:
+    documentclass: article
+    papersize: a4
+    geometry:
+      - top=1.5cm
+      - bottom=1.5cm
+      - left=1.5cm
+      - right=1.5cm
+    fontsize: 10pt
+    linestretch: 1.12
+    toc: true
+    toc-title: "Contenido"
+    number-sections: true
+    include-in-header:
+      text: |
+        \usepackage{enumitem}
+        \setlist{nosep, leftmargin=1.5em}
+        \usepackage{booktabs}
+        \usepackage{longtable}
+---
+
+# Acta de Constitución del Proyecto (Project Charter)
+
+En el marco del **Proceso de Planificación del Proyecto** y los **Procesos de Acuerdo** definidos en el estándar **ISO/IEC/IEEE 12207:2008**, el presente documento formaliza la constitución del proyecto correspondiente al **Grupo 4** de la asignatura Ingeniería de Software I (`ICCD512`, Paralelo `GR1CC`, Periodo `2026-B`, Docente: Ing. Marcos Raúl Córdova Bayas).
+
+| Atributo del Proyecto | Especificación Formal |
+| :--- | :--- |
+| **Nombre del Sistema** | **SGA-EPN**: Sistema de Gestión de Ayudantías de Cátedra y Pares |
+| **Módulo / Dominio** | Grupo 4 — Ayudantías de Cátedra y Pares del Campus Politécnico |
+| **Estándar de Referencia** | ISO/IEC/IEEE 12207:2008 (Procesos del Ciclo de Vida del Software) |
+| **Modelo de Ciclo de Vida** | Modelo Incremental con Prototipado Evolutivo |
+| **Horizonte Temporal** | 8 semanas académicas (Semanas 9 a 16) |
+| **Patrocinador Académico** | Cátedra de Ingeniería de Software I — FIS, Escuela Politécnica Nacional |
+
+: Ficha técnica de constitución del proyecto {#tbl-charter}
+
+## Propósito y Objetivo General
+
+Desarrollar un prototipo funcional web (Mínimo Producto Viable — MVP) que centralice el registro de horarios de ayudantías de cátedra y pares, la inscripción controlada de estudiantes por asignatura y el registro de asistencia dentro de la Facultad de Ingeniería de Sistemas (FIS) de la Escuela Politécnica Nacional, aplicando rigurosamente los procesos del estándar **ISO/IEC/IEEE 12207:2008**.
+
+## Objetivos Específicos
+
+1. Levantar y especificar los requerimientos funcionales y no funcionales del módulo de ayudantías junto con los actores de la facultad, manteniendo trazabilidad documental bajo ISO/IEC/IEEE 12207:2008.
+2. Diseñar una arquitectura web monolítica en capas (patrón MVC) respaldada por un modelo relacional normalizado que garantice integridad referencial en inscripciones, cupos y horarios.
+3. Implementar y validar las reglas críticas de negocio del MVP: prevención automática de cruces horarios, bloqueo de inscripciones duplicadas por estudiante y control de aforo máximo por sesión.
+4. Ejecutar un plan de Verificación y Validación (V&V) con casos de prueba documentados y control de versiones equitativo en Git previo a la defensa final.
+
+## Restricciones y Criterios de Éxito
+
+- **Restricción temporal:** El alcance debe ser íntegramente ejecutable en **8 semanas** (Semanas 9 a 16), cumpliendo los 6 hitos evaluados del sílabo.
+- **Restricción de recursos:** Equipo conformado por 4 estudiantes con disponibilidad semanal combinada de 20 horas fuera de aula.
+- **Criterios de éxito:** Cumplimiento del 100% de los cuatro pilares técnicos del MVP sin errores críticos en base de datos, historial de *commits* equitativo en Git entre los cuatro integrantes y aprobación de la matriz de pruebas V&V.
+
+
+# Estudio del Problema Real y Actores Involucrados
+
+## Diagnóstico de la Situación Actual en el Campus
+
+Actualmente, la coordinación y ejecución de las ayudantías de cátedra y pares en la Facultad de Ingeniería de Sistemas presenta cuatro deficiencias operativas verificables:
+
+1. **Dispersión de la información:** Los horarios, aulas y modalidades (presencial o virtual) se difunden de manera informal mediante mensajes en grupos de mensajería, redes sociales y correos de difusión, dificultando su consulta centralizada por parte de los estudiantes.
+2. **Ausencia de control de cupos y aforo:** Al no existir un mecanismo formal de inscripción previa por asignatura y franja horaria, las sesiones son subutilizadas por desconocimiento de la demanda real.
+3. **Cruces horarios e inscripciones inconsistentes:** Los estudiantes no cuentan con validación automática frente a choques entre distintas sesiones de ayudantía ni con un registro de estado de sus solicitudes.
+4. **Falta de trazabilidad de asistencia:** El registro de asistencia de los estudiantes a las ayudantías se realiza en hojas sueltas o formularios aislados, impidiendo generar reportes consolidados de uso y cobertura académica por asignatura.
+
+## Actores Operativos y Mapeo a Perfiles del MVP
+
+Para responder a esta problemática manteniendo la viabilidad en 8 semanas, se identifican **tres actores operativos** reales del campus, los cuales se mapean directamente hacia los **dos perfiles base diferenciados** exigidos por los requerimientos mínimos del prototipo (MVP):
+
+| Actor Operativo (Dominio FIS/EPN) | Perfil Base en el MVP | Responsabilidades y Necesidades en el Sistema |
+| :--- | :--- | :--- |
+| **Estudiante** | `Usuario / Estudiante` | Consultar asignaturas y horarios disponibles, inscribirse en sesiones de ayudantía sin cruces ni duplicados, cancelar inscripciones y revisar su historial de estados y asistencias. |
+| **Ayudante de Cátedra / Par** | `Administrador / Gestor` | Registrar y actualizar sus franjas horarias de atención (aula/modalidad y cupo), gestionar el estado de inscripciones y registrar la asistencia de los estudiantes por sesión. |
+| **Administrador / Coordinación** | `Administrador / Gestor` | Administrar el catálogo maestro de asignaturas y ayudantes habilitados, supervisar disponibilidad global y consultar reportes resumen de uso y asistencia. |
+
+: Mapeo de actores operativos del campus a perfiles del MVP {#tbl-actores}
+
+
+# Delimitación del Alcance y Viabilidad en 8 Semanas
+
+La delimitación estricta del alcance garantiza la entrega completa del MVP dentro del periodo de 8 semanas, cubriendo los cuatro pilares técnicos establecidos en la definición del proyecto.
+
+## Qué SÍ hace el sistema (Alcance Incluido — MVP)
+
+1. **Gestión de Usuarios y Roles:**
+   - Registro de cuentas e inicio de sesión seguro mediante credenciales propias del sistema.
+   - Control de acceso basado en los dos perfiles diferenciados (*Administrador/Gestor* y *Usuario/Estudiante*).
+2. **Gestión de Catálogos y Disponibilidad:**
+   - Mantenimiento completo (CRUD) de asignaturas, ayudantes asignados, franjas horarias, ubicación/modalidad y capacidad máxima (cupos/aforo) por sesión.
+   - Consulta filtrada de horarios disponibles por asignatura para los estudiantes.
+3. **Lógica de Negocio y Validaciones Automáticas:**
+   - **Validación de cruce de horarios:** Impedir que un estudiante se inscriba en dos ayudantías cuya franja horaria se solape, así como evitar que un ayudante registre dos sesiones simultáneas.
+   - **Validación de duplicidad:** Bloquear inscripciones duplicadas de un mismo estudiante en la misma sesión de ayudantía.
+   - **Control de cupos/aforo:** Rechazar automáticamente nuevas inscripciones cuando la sesión alcance su capacidad máxima definida.
+4. **Historial, Asistencia y Reportes Básicos:**
+   - Seguimiento del ciclo de vida de cada inscripción/solicitud mediante los estados oficiales: `Pendiente`, `Aprobada`, `Finalizada` y `Cancelada`.
+   - Registro de asistencia (presente/ausente) por sesión ejecutada.
+   - Generación de un reporte resumen de uso (total de sesiones dictadas, inscripciones por asignatura y tasa de asistencia).
+
+## Qué NO hace el sistema (Exclusiones Explícitas)
+
+Para evitar la expansión descontrolada del alcance (*scope creep*) y asegurar viabilidad técnica en 8 semanas, quedan explícitamente fuera del sistema:
+
+- **Sin integración con sistemas institucionales:** No se conectará con el Sistema de Administración Estudiantil (SAE), Moodle ni servicios de autenticación única (SSO / Directorio Activo EPN).
+- **Sin gestión financiera ni administrativa de talento humano:** No administra contratos, pagos, horas laboradas remuneradas ni evaluación docente de los ayudantes.
+- **Sin comunicación sincrónica ni mensajería externa:** No incluye salas de videollamada integradas, chat en tiempo real ni envío automatizado de notificaciones por SMS o WhatsApp.
+- **Sin aplicación móvil nativa:** El sistema será exclusivamente una aplicación web responsiva accesible desde navegador de escritorio y móvil.
+
+
+# Marco Metodológico y Alineación con ISO/IEC/IEEE 12207:2008
+
+## Justificación del Modelo de Ciclo de Vida
+
+Se adopta un **Modelo Incremental con Prototipado Evolutivo** en lugar de un modelo en Cascada puro. Dado que la duración total es de 8 semanas y el estándar exige prototipos navegables en Semana 14 antes de la implementación final en Semana 15, el enfoque incremental permite entregar valor verificable en cada hito (documentación base → diseño lógico/físico → prototipo UI → MVP funcional → validación final), reduciendo el riesgo de retrabajo tardío en la interfaz y en las reglas de negocio.
+
+## Mapeo de Procesos ISO/IEC/IEEE 12207:2008
+
+De conformidad con la estructura oficial de **ISO/IEC/IEEE 12207:2008**, las actividades ejecutadas hasta la Semana 9 y proyectadas hacia la Semana 16 se alinean a los siguientes grupos de procesos:
+
+| Grupo en ISO/IEC/IEEE 12207:2008 | Proceso Específico Aplicado | Evidencia / Artefacto Asociado en el Proyecto |
+| :--- | :--- | :--- |
+| **Procesos de Acuerdo** | Proceso de Adquisición / Inicio formal | Aceptación del enunciado oficial del Grupo 4 y delimitación contractual del MVP (Semana 9). |
+| **Procesos de Proyecto** | Planificación del Proyecto | Acta de Constitución, WBS de hitos y cronograma interno Semanas 9–16 (Semana 9 y 11). |
+| **Procesos de Proyecto** | Evaluación y Control del Proyecto | Seguimiento semanal en tablero Kanban y revisión de Pull Requests (Semanas 9–16). |
+| **Procesos de Proyecto** | Gestión de Riesgos | Identificación de brechas técnicas/horarias y matriz de riesgos (Semana 11). |
+| **Procesos de Proyecto** | Gestión de la Configuración | Repositorio GitHub con flujo GitFlow simplificado y control de versiones (Semanas 11–16). |
+| **Procesos Técnicos** | Definición de Requisitos de los Stakeholders | Diagnóstico del problema real y caracterización de actores del campus (Semana 9–12). |
+| **Procesos Técnicos** | Análisis de Requisitos del Sistema | Especificación de Requisitos de Software (SRS) y reglas de validación (Semana 12). |
+| **Procesos Técnicos** | Diseño de Arquitectura | Diseño lógico/físico de BD y arquitectura MVC + mockups navegables (Semanas 12 y 14). |
+| **Procesos de Implementación de Software** | Construcción e Integración de Software | Implementación del backend REST, base de datos y frontend del MVP (Semana 15). |
+| **Procesos de Soporte de Software** | Gestión de Documentación, QA y V&V | Estándar documental Quarto, matriz de casos de prueba ejecutados y manual de usuario (Semana 16). |
+
+: Alineación de actividades del Grupo 4 con la taxonomía ISO/IEC/IEEE 12207:2008 {#tbl-iso12207}
+
+
+# Organización del Equipo, Herramientas y Cronograma Interno
+
+## Matriz de Roles, Dedicación y Apoyo Transversal
+
+La asignación de roles responde a la autoevaluación de competencias técnicas, blandas y disponibilidad horaria de cada uno de loss miembros del Grupo 4:
+
+| ID | Rol Oficial | Titular | Dedicación / Franja | Responsabilidades Principales y Apoyo Transversal |
+| :--- | :--- | :--- | :--- | :--- |
+| **ROL-01** | Líder de Proyecto y QA | **Jair Lezcano** | `5 h/sem` (Noches 19:00–21:00) | Planificación, control del cronograma, administración de GitHub (PRs/ramas), diseño y ejecución de pruebas V&V. |
+| **ROL-02** | Analista de Requerimientos y Documentación | **Jhosua Saa** | `5 h/sem` (Noches 19:00–21:00) | Elicitación con actores, redacción del SRS bajo ISO 12207, matriz de trazabilidad. *Apoyo transversal:* co-diseño de APIs REST y revisión de arquitectura (fortaleza 5/5). |
+| **ROL-03** | Arquitecto y Desarrollador Backend | **Justin Guevara** | `5 h/sem` (Tardes 16:00–18:30) | Modelo Entidad-Relación (fortaleza 4/5), normalización 3FN, implementación de base de datos, lógica de negocio y validaciones de servidor con apoyo en APIs REST. |
+| **ROL-04** | Diseñador UI/UX y Desarrollador Frontend | **Sebastián Reyes** | `5 h/sem` (Noches 19:00–21:00) | Wireframes, prototipos navegables en Figma (Semana 14) e implementación de interfaz web responsiva (HTML5/CSS3/JS) aplicando heurísticas de usabilidad. |
+
+: Distribución oficial de roles, cargas horarias y co-programación del Grupo 4 {#tbl-roles}
+
+## Herramientas Colaborativas y Arquitectura Preliminar
+
+- **Control de Versiones (GitHub):** Flujo **GitFlow simplificado** compuesto por la rama `main` (entregables estables), `develop` (integración continua) y ramas `feature/<modulo>-<rol>` asociadas a cada tarea. Todo código y documentación requiere Pull Request revisado por al menos un par, garantizando un historial de *commits* equitativo entre los cuatro integrantes.
+- **Tablero de Control (Kanban):** Tablero compartido en **GitHub Projects / Trello** (*[Enlace por definir en Semana 11]*) con columnas *Por hacer*, *En progreso*, *En revisión* y *Finalizado*.
+- **Repositorio Oficial:** *[URL del repositorio GitHub por definir en Semana 11]*.
+- **Arquitectura Preliminar:** Se proyecta una arquitectura web monolítica en capas bajo patrón **MVC** (Base de datos relacional PostgreSQL/MySQL + Backend REST + Frontend web responsivo), la cual será formalizada y validada en el hito de la Semana 14.
+
+## Cronograma Interno Realista (Semanas 9 a 16)
+
+El siguiente cronograma reajusta la planificación interna del equipo estrictamente a los seis hitos oficiales del sílabo:
+
+| Semana | Hito del Sílabo | Entregables y Actividades Clave | Responsable Principal / Apoyo |
+| :--- | :--- | :--- | :--- |
+| **Semana 9** | Definición del proyecto | Acta de constitución, estudio del problema real, delimitación SÍ/NO del alcance, asignación de roles y cronograma. | **Jhosua Saa** / Todo el equipo |
+| **Semana 11** | Avance del proyecto | Cronograma detallado, matriz de gestión de riesgos (mitigación de brechas técnicas), apertura de GitHub y tablero Kanban. | **Jair Lezcano** / Jhosua Saa |
+| **Semana 12** | Revisión de avance (Parcial) | Documento SRS formal (casos de uso, requisitos funcionales/no funcionales) y diseño lógico/físico de la BD (Modelo ER + SQL). | **Jhosua Saa** (SRS) y **Justin Guevara** (BD) |
+| **Semana 14** | Definición del prototipo | Mockups navegables de todas las vistas en Figma y documento de arquitectura MVC del sistema. | **Sebastián Reyes** (UI/UX) y **Justin Guevara** (Arq.) |
+| **Semana 15** | Elaboración del prototipo | Implementación funcional del MVP conectado a BD con validaciones activas (cruces, duplicados, cupos) y reportes básicos. | **Justin Guevara**, **Sebastián Reyes** y **Jhosua Saa** |
+| **Semana 16** | Revisión del prototipo final | Despliegue web, ejecución de matriz de pruebas V&V, manual de usuario y defensa oral grupal sin asistencia externa. | **Jair Lezcano** (V&V/Manual) y Todo el equipo |
+
+: Cronograma maestro de entregables del Grupo 4 (Semanas 9 a 16) {#tbl-cronograma}
+
+
+# Uso Declarado de Inteligencia Artificial
+
+## Herramienta Utilizada
+
+Gemini 4 Hydrogen Medium Effort
+
+## Propósito del uso
+
+La IA se empleó como apoyo para la redacción completa del informe del Hito Semana 9, conforme a las políticas del sílabo: estructurar las cinco secciones según la Rúbrica Fase 1, asegurar la terminología de ISO/IEC/IEEE 12207:2008, alinear el cronograma a los 6 hitos oficiales y validar el formato .qmd para Quarto.
+
+Asimismo, la IA apoyó en la asignación de roles (ROL-01 a ROL-04), procesando la matriz de fortalezas y habilidades para proponer una distribución coherente con los perfiles del equipo. Sin embargo, la decisión final fue validada y consensuada por los cuatro miembros, quienes confirmaron la idoneidad de cada rol antes de su formalización en el documento.
+
+## Prompts o instrucciones
+
+- [Matriz de Fortalezas para asignación de roles](https://share.gemini.google/YCQfUZhhnAC5)
+- [Plan de implementación general](https://drive.google.com/file/d/158CJqZtdPshmpdgIJnqJBiu02mwqVyOA/view?usp=sharing)
+
+## Uso del contenido generado
+
+El texto generado constituyó la redacción del informe, pero fue revisado y validado por los integrantes antes de su integración final. La IA apoyó en la propuesta de asignación de roles a partir de la matriz de fortalezas; la decisión final fue consensuada por el equipo, que validó cada rol según su dominio técnico. Las decisiones de alcance, arquitectura y cronograma fueron definidas por consenso del equipo, con la IA como apoyo de redacción. Las referencias normativas se contrastaron con las fuentes oficiales. El contenido final quedó registrado en AvanceSemana9_Grupo4.qmd mediante commits individuales de los cuatro integrantes, quienes dominan el contenido para la defensa oral de la Semana 16.
+
+## Revisión y edición
+
+Cada sección fue revisada por el integrante responsable de su rol, con revisión cruzada por pares mediante Pull Requests en GitHub (GitFlow simplificado). Se verificó el rigor terminológico ISO 12207:2008, la coherencia interna entre problema, alcance, actores y cronograma. La propuesta de roles generada con apoyo de IA fue revisada y ratificada por consenso de los cuatro integrantes.
+
+## Limitaciones y consideraciones éticas
+- IA como apoyo de redacción y de propuesta de roles: el juicio técnico y la decisión final sobre la asignación de roles son responsabilidad exclusiva de los miembros del grupo.
+- Verificación humana obligatoria: la propuesta de roles y todo el contenido fueron revisados y validados por el equipo, que asume la responsabilidad total del documento.
+- Riesgos reconocidos: posible imprecisión técnica o generalidad del texto, corregida mediante contraste con fuentes oficiales y especialización al contexto.
+- Transparencia y confidencialidad: se declara explícitamente el uso de IA; no se ingresaron datos sensibles ni información institucional protegida.
+- Propiedad intelectual: el contenido final es original del Grupo 4; la IA fue instrumento de redacción y apoyo a la asignación de roles, no fuente de contenido sustantivo no atribuido.
+- Dominio para defensa oral: todos los integrantes se comprometen a dominar el contenido y las decisiones de rol para la defensa individual de la Semana 16.

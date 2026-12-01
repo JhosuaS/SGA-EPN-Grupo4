@@ -4,8 +4,9 @@ on:
   pull_request:
     branches: [ develop, main ]
     paths:
-      - 'docs/**/*.qmd'
+      - 'docs/**'
       - '.github/workflows/docs-check.yml'
+  workflow_dispatch:
 
 jobs:
   verificar-quarto:
@@ -14,12 +15,15 @@ jobs:
       - name: Descargar repositorio
         uses: actions/checkout@v4
 
-      - name: Instalar Quarto CLI
+      - name: Instalar Quarto CLI y TinyTeX
         uses: quarto-dev/quarto-actions/setup@v2
+        with:
+          tinytex: true
 
       - name: Validar renderizado de documentos (.qmd)
+        shell: bash
         run: |
-          for file in $(find docs -name "*.qmd"); do
+          while IFS= read -r -d '' file; do
             echo "Verificando sintaxis de: $file"
             quarto render "$file" --to pdf
-          done
+          done < <(find docs -name "*.qmd" -print0)
